@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report a Fault – 3rd Floor, SLRTCE</title>
+<style>
+  :root{--red:#a32827;--cream:#fff4d6;--gold:#e0b400;--ink:#1f1f1f;--green:#2e7d32}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Times New Roman",serif;background:#fffdf5;color:var(--ink)}
+  header{background:linear-gradient(#e0b400,#ffd966);padding:14px 16px;text-align:center;border-bottom:3px solid var(--red)}
+  header h1{margin:0;font-size:1.4rem;color:var(--red)}
+  header p{margin:4px 0 0;font-size:.95rem}
+  main{max-width:520px;margin:0 auto;padding:16px}
+  form{background:var(--cream);border:1px solid #ead28a;border-radius:12px;padding:16px}
+  label{display:block;font-weight:bold;margin:12px 0 4px}
+  select,input,textarea{width:100%;padding:10px;font:inherit;border:1px solid #8a7a4a;border-radius:8px;background:#fff}
+  textarea{min-height:90px;resize:vertical}
+  button{margin-top:16px;width:100%;padding:12px;font:inherit;font-weight:bold;font-size:1.05rem;color:#fff;background:var(--red);border:0;border-radius:10px;cursor:pointer}
+  button:disabled{opacity:.6}
+  #msg{margin-top:14px;padding:12px;border-radius:8px;display:none;font-weight:bold}
+  #msg.ok{display:block;background:#e3f4e4;color:var(--green);border:1px solid var(--green)}
+  #msg.err{display:block;background:#fde8e8;color:var(--red);border:1px solid var(--red)}
+  .tips{margin-top:18px;font-size:.95rem}
+  .tips h2{font-size:1.1rem;color:var(--red);margin:0 0 6px}
+  .tips li{margin-bottom:4px}
+  footer{text-align:center;font-size:.8rem;padding:14px;color:#555}
+</style>
+</head>
+<body>
+<header>
+  <h1>Report a Fault</h1>
+  <p>3rd Floor, SLRTCE &nbsp;|&nbsp; Scan, fill, submit</p>
+</header>
+<main>
+  <form id="f" novalidate>
+    <label for="area">Where is it? *</label>
+    <select id="area" name="area" required>
+      <option value="">Select a place</option>
+      <option>Classroom</option><option>Lab</option><option>Staff room</option>
+      <option>Washroom</option><option>Corridor</option><option>Water cooler</option>
+    </select>
+
+    <label for="spot">Room / exact spot (optional)</label>
+    <input id="spot" name="spot" type="text" maxlength="80" placeholder="e.g. Lab 3, near the door">
+
+    <label for="fault">What is the fault? *</label>
+    <select id="fault" name="fault" required>
+      <option value="">Select a fault</option>
+      <option>Leaking tap</option><option>Lights or fans left on</option>
+      <option>Broken switch or tap</option><option>Dustbin full</option>
+      <option>Other</option>
+    </select>
+
+    <label for="details">Details *</label>
+    <textarea id="details" name="details" maxlength="300" required placeholder="Describe the problem in a few words"></textarea>
+
+    <input type="text" name="website" id="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+    <button id="btn" type="submit">Submit report</button>
+    <div id="msg" role="status"></div>
+  </form>
+
+  <section class="tips">
+    <h2>Small habits that help</h2>
+    <ul>
+      <li>Last one out, switch off the lights and fans.</li>
+      <li>Close taps fully; report any leak here.</li>
+      <li>Wet food waste in green, clean paper in blue, plastic and wrappers in red.</li>
+      <li>Print on both sides and submit PDFs when allowed.</li>
+    </ul>
+    <h2>Student Green Pledge</h2>
+    <p>I will switch off what I do not use, keep waste in the right bin, and report faults instead of waiting for someone else.</p>
+  </section>
+</main>
+<footer>IDEA Lab-1 project, Department of Information Technology, SLRTCE</footer>
+
+<script>
+// 1) Paste your Google Apps Script Web App URL here (ends with /exec)
+const ENDPOINT = "//script.google.com/macros/s/AKfycbxA-JB6Nsqi6YjkZNMibsJwvudME06LomSUuZ3fv4XjoJD_2FVZFx_oAKshlPsEj3payA/exec";
+
+const form = document.getElementById("f");
+const btn  = document.getElementById("btn");
+const msg  = document.getElementById("msg");
+
+function show(text, cls){ msg.textContent = text; msg.className = cls; }
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  msg.className = ""; msg.style.display = "";
+  if (!form.checkValidity()) {            // HTML5 'required' validation
+    form.reportValidity();
+    return;
+  }
+  if (ENDPOINT.startsWith("PASTE_")) { show("Setup not finished: add the Web App URL in index.html.", "err"); return; }
+  if (document.getElementById("website").value) return; // spam trap
+
+  btn.disabled = true; btn.textContent = "Sending...";
+  const data = new URLSearchParams(new FormData(form));
+  try {
+    // no-cors avoids the browser CORS block; the response is opaque, so a
+    // resolved request means "sent". Confirm each report in the Google Sheet.
+    await fetch(ENDPOINT, { method: "POST", mode: "no-cors", body: data });
+    show("Thank you. Your report was sent to maintenance.", "ok");
+    form.reset();
+  } catch (err) {
+    show("Could not send. Check your internet and try again.", "err");
+  } finally {
+    btn.disabled = false; btn.textContent = "Submit report";
+  }
+});
+</script>
+</body>
+</html>
